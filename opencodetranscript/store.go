@@ -188,7 +188,18 @@ func integer(row sqliteread.Row, column string) int64 {
 }
 
 // Session is the session row with this id, or nil.
+// Session returns one session's metadata by ID, or nil.
 func (s *Store) Session(id string) *SessionInfo { return s.sessions[id] }
+
+// Sessions returns every session row in the store (v2 over v1), ordered by ID.
+func (s *Store) Sessions() []*SessionInfo {
+	out := make([]*SessionInfo, 0, len(s.sessions))
+	for _, info := range s.sessions {
+		out = append(out, info)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+	return out
+}
 
 // Revision fingerprints a top-level session and its subagents: it changes
 // when any of them is updated.
