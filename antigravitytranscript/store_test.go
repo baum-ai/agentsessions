@@ -215,3 +215,44 @@ func TestReadSummaryIndexedAndDefaultAppDirsIsolation(t *testing.T) {
 		t.Fatalf("DefaultAppDirs(\"\") missing ANTIGRAVITY_APP_DATA_DIR %q", envDir)
 	}
 }
+
+func TestOrcaContainerExpansion(t *testing.T) {
+	home := t.TempDir()
+	container := filepath.Join(home, ".config", "orca", OrcaContainerName)
+	sessionA := filepath.Join(container, "hash-a")
+	sessionB := filepath.Join(container, "hash-b")
+	emptyDir := filepath.Join(container, "not-an-appdir")
+	if err := os.MkdirAll(filepath.Join(sessionA, "brain"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(sessionB, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(sessionB, SummaryDBName), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(emptyDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	got := ExpandAppDir(container)
+	if len(got) != 2 || got[0] != sessionA || got[1] != sessionB {
+		t.Fatalf("ExpandAppDir(%q) = %v, want [%s %s]", container, got, sessionA, sessionB)
+	}
+
+	darwinDirs := OrcaContainerDirs(home, "darwin", nil)
+	wantDarwin := filepath.Join(home, "Library", "Application Support", "orca", OrcaContainerName)
+	if len(darwinDirs) != 1 || darwinDirs[0] != wantDarwin {
+		t.Fatalf("OrcaContainerDirs(darwin) = %v, want [%s]", darwinDirs, wantDarwin)
+	}
+
+	linuxDirs := OrcaContainerDirs(home, "linux", func(k string) string {
+		if k == "XDG_CONFIG_HOME" {
+			return filepath.Join(home, "xdg-cfg")
+		}
+		return ""
+	})
+	if len(linuxDirs) != 3 || linuxDirs[0] != filepath.Join(home, "xdg-cfg", "orca", OrcaContainerName) {
+		t.Fatalf("OrcaContainerDirs(linux) = %v", linuxDirs)
+	}
+}

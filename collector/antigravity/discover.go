@@ -47,23 +47,8 @@ func AppDirs(storePaths []string) []string {
 		}
 	}
 	for _, p := range storePaths {
-		info, err := os.Stat(p)
-		if err != nil {
-			continue
-		}
-		if !info.IsDir() {
-			add(filepath.Dir(p))
-			continue
-		}
-		if antigravitytranscript.IsAppDir(p) {
-			add(p)
-			continue
-		}
-		for _, name := range antigravitytranscript.AppDirNames {
-			sub := filepath.Join(p, name)
-			if antigravitytranscript.IsAppDir(sub) {
-				add(sub)
-			}
+		for _, dir := range antigravitytranscript.ExpandAppDir(p) {
+			add(dir)
 		}
 	}
 	return dirs

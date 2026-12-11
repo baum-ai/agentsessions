@@ -38,8 +38,110 @@ const SummaryDBName = "conversation_summaries.db"
 // AppDirNames are the standard per-surface directories under ~/.gemini.
 var AppDirNames = []string{"antigravity", "antigravity-cli", "antigravity-ide"}
 
+// OrcaContainerName is the directory under which Orca keeps one Antigravity
+// app-data root per launched session (e.g. ~/.config/orca/agy-sessions/<hash>).
+const OrcaContainerName = "agy-sessions"
+
+// OrcaContainerDirs returns candidate Orca agy-sessions container directories
+// for goos under home. When home is empty, the current user's home is used.
+func OrcaContainerDirs(home, goos string, getenv func(string) string) []string {
+	if home == "" {
+		home, _ = os.UserHomeDir()
+	}
+	if home == "" {
+		return nil
+	}
+	if goos == "" {
+		goos = runtime.GOOS
+	}
+	var out []string
+	add := func(dir string) {
+		if dir == "" || !filepath.IsAbs(dir) {
+			return
+		}
+		dir = filepath.Clean(dir)
+		if !slices.Contains(out, dir) {
+			out = append(out, dir)
+		}
+	}
+	switch goos {
+	case "darwin":
+		add(filepath.Join(home, "Library", "Application Support", "orca", OrcaContainerName))
+	case "windows":
+		if getenv != nil {
+			if appData := getenv("APPDATA"); appData != "" {
+				add(filepath.Join(appData, "orca", OrcaContainerName))
+			}
+			if localAppData := getenv("LOCALAPPDATA"); localAppData != "" {
+				add(filepath.Join(localAppData, "orca", OrcaContainerName))
+			}
+		}
+	default:
+		if getenv != nil {
+			if xdg := getenv("XDG_DATA_HOME"); xdg != "" {
+				add(filepath.Join(xdg, "orca", OrcaContainerName))
+			}
+			if xdg := getenv("XDG_CONFIG_HOME"); xdg != "" {
+				add(filepath.Join(xdg, "orca", OrcaContainerName))
+			}
+		}
+		add(filepath.Join(home, ".local", "share", "orca", OrcaContainerName))
+		add(filepath.Join(home, ".config", "orca", OrcaContainerName))
+	}
+	return out
+}
+
+// ExpandAppDir resolves path into one or more Antigravity app data directories.
+// path may be a file inside an app dir (such as conversation_summaries.db), an
+// app data directory itself, an Orca agy-sessions container directory holding
+// per-session app dirs, or a parent directory (such as ~/.gemini) containing
+// standard AppDirNames subdirectories.
+func ExpandAppDir(path string) []string {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil
+	}
+	if !info.IsDir() {
+		return []string{filepath.Clean(filepath.Dir(path))}
+	}
+	clean := filepath.Clean(path)
+	if IsAppDir(clean) {
+		return []string{clean}
+	}
+	var dirs []string
+	add := func(d string) {
+		d = filepath.Clean(d)
+		if !slices.Contains(dirs, d) {
+			dirs = append(dirs, d)
+		}
+	}
+	if filepath.Base(clean) == OrcaContainerName {
+		entries, err := os.ReadDir(clean)
+		if err == nil {
+			for _, entry := range entries {
+				if !entry.IsDir() {
+					continue
+				}
+				sub := filepath.Join(clean, entry.Name())
+				if IsAppDir(sub) {
+					add(sub)
+				}
+			}
+		}
+		return dirs
+	}
+	for _, name := range AppDirNames {
+		sub := filepath.Join(clean, name)
+		if IsAppDir(sub) {
+			add(sub)
+		}
+	}
+	return dirs
+}
+
 // DefaultAppDirs returns the Antigravity app data directories under home
-// (empty means the current user's home), plus ANTIGRAVITY_APP_DATA_DIR when
+// (empty means the current user's home), including existing Orca per-session
+// container roots under agy-sessions/, plus ANTIGRAVITY_APP_DATA_DIR when
 // set to an absolute path and home is either empty or the current user's home.
 func DefaultAppDirs(home string) []string {
 	realHome, _ := os.UserHomeDir()
@@ -57,12 +159,21 @@ func DefaultAppDirs(home string) []string {
 			dirs = append(dirs, dir)
 		}
 	}
+	includeEnv := !explicitHome || (realHome != "" && filepath.Clean(home) == filepath.Clean(realHome))
+	var getenv func(string) string
+	if includeEnv {
+		getenv = os.Getenv
+	}
 	if home != "" {
 		for _, name := range AppDirNames {
 			add(filepath.Join(home, ".gemini", name))
 		}
+		for _, container := range OrcaContainerDirs(home, runtime.GOOS, getenv) {
+			for _, expanded := range ExpandAppDir(container) {
+				add(expanded)
+			}
+		}
 	}
-	includeEnv := !explicitHome || (realHome != "" && filepath.Clean(home) == filepath.Clean(realHome))
 	if includeEnv {
 		if envDir := os.Getenv("ANTIGRAVITY_APP_DATA_DIR"); filepath.IsAbs(envDir) {
 			add(envDir)
