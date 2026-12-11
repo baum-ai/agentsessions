@@ -166,13 +166,16 @@ func TestHostedEncodeProjectDir(t *testing.T) {
 }
 
 func TestHostedFindSessionsSkipsBaumAgentRuns(t *testing.T) {
+	const runPrefix = "agent-run-"
+	model.SetAgentRunDirPrefixes(runPrefix)
+	t.Cleanup(func() { model.SetAgentRunDirPrefixes() })
 	base := t.TempDir()
 	repo := filepath.Join(base, "repo")
 	projects := filepath.Join(base, "claude", "projects")
 	for id, launchDir := range map[string]string{
 		"aaaaaaaa-0000-4000-8000-000000000001": repo,
-		"bbbbbbbb-0000-4000-8000-000000000002": filepath.Join(repo, model.DefaultAgentRunDirPrefix+"123"),
-		"cccccccc-0000-4000-8000-000000000003": filepath.Join(repo, model.DefaultAgentRunDirPrefix+"123", "checkout"),
+		"bbbbbbbb-0000-4000-8000-000000000002": filepath.Join(repo, runPrefix+"123"),
+		"cccccccc-0000-4000-8000-000000000003": filepath.Join(repo, runPrefix+"123", "checkout"),
 	} {
 		hostedWriteFile(t, filepath.Join(projects, EncodeProjectDir(launchDir), id+".jsonl"), hostedTranscript(id, launchDir))
 	}

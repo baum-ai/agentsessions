@@ -359,8 +359,11 @@ func TestOnlyReachableNativeEntitiesSupplyImages(t *testing.T) {
 			t.Fatalf("%s: %+v", vendor, got)
 		}
 	}
+	const testGenMarker = "<!-- test:generation-run -->"
+	agentsessions.SetGenerationRunMarkers(testGenMarker)
+	t.Cleanup(func() { agentsessions.SetGenerationRunMarkers() })
 	s := fixture(t, vendors.ClaudeCode, line)
-	s.Graph.UserInputs[0].Text = agentsessions.GenerationRunMarker
+	s.Graph.UserInputs[0].Text = testGenMarker
 	if got := Read(context.Background(), s, Limits{}); len(got.Images) != 0 {
 		t.Fatal("generation images included")
 	}

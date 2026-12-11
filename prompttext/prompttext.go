@@ -15,7 +15,9 @@ package prompttext
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strings"
+	"sync"
 	"unicode"
 )
 
@@ -35,28 +37,58 @@ var boilerplate = []*regexp.Regexp{
 	regexp.MustCompile(`\[Request interrupted by user[^\]]*\]`),
 }
 
-// AppMessageLead is how a message the baum desktop app sends to a Claude Code
-// session opens, so the agent knows its user sent it: Claude Code tells its
-// model that a message on its inbox came from another session. The person
-// typed only what follows it.
-const AppMessageLead = "Your user sent this from the baum desktop app, in place of typing it in this terminal:"
+var (
+	leadPrefixesMu sync.RWMutex
+	leadPrefixes   []string
+)
+
+// RegisterLeadPrefix registers a wrapper prefix stripped from the start of
+// prompts by Strip (for example, an external UI or wrapper lead-in line). By
+// default no lead prefixes are registered.
+func RegisterLeadPrefix(prefix string) {
+	if prefix == "" {
+		return
+	}
+	leadPrefixesMu.Lock()
+	defer leadPrefixesMu.Unlock()
+	if !slices.Contains(leadPrefixes, prefix) {
+		leadPrefixes = append(leadPrefixes, prefix)
+	}
+}
+
+// SetLeadPrefixes replaces all registered prompt lead prefixes.
+func SetLeadPrefixes(prefixes ...string) {
+	leadPrefixesMu.Lock()
+	defer leadPrefixesMu.Unlock()
+	leadPrefixes = leadPrefixes[:0]
+	for _, p := range prefixes {
+		if p != "" && !slices.Contains(leadPrefixes, p) {
+			leadPrefixes = append(leadPrefixes, p)
+		}
+	}
+}
 
 // questionReply is the block Codex writes into the next prompt when someone
 // answers a question the agent asked without waiting (request_user_input):
 // a JSON list of the questions and the answers typed to them.
 var questionReply = regexp.MustCompile(`(?s)<send_user_message_question_reply>(.*?)</send_user_message_question_reply>`)
 
-// Strip removes the wrapper constructs, leaving the prose around them, and
-// the lead of a message the app sent (AppMessageLead), and writes each answer
-// to an agent's question as the question quoted, then the answer, as a reply
-// reads.
+// Strip removes harness wrapper constructs, any lead prefixes registered via
+// RegisterLeadPrefix, and formats Codex question-reply blocks as quoted
+// questions followed by answers.
 func Strip(text string) string {
 	for _, pattern := range boilerplate {
 		text = pattern.ReplaceAllString(text, "")
 	}
-	text = strings.TrimPrefix(strings.TrimSpace(text), AppMessageLead)
-	text = questionReply.ReplaceAllStringFunc(text, formatQuestionReply)
-	return strings.TrimSpace(text)
+	trimmed := strings.TrimSpace(text)
+	leadPrefixesMu.RLock()
+	leads := slices.Clone(leadPrefixes)
+	leadPrefixesMu.RUnlock()
+	for _, lead := range leads {
+		trimmed = strings.TrimSpace(strings.TrimPrefix(trimmed, lead))
+	}
+	trimmed = questionReply.ReplaceAllStringFunc(trimmed, formatQuestionReply)
+	return strings.TrimSpace(trimmed)
 }
 
 // formatQuestionReply writes one reply block as its questions, quoted, each

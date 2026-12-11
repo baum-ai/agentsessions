@@ -12,6 +12,10 @@ import (
 // out empty means the reader no longer finds it where the harness now writes
 // it.
 func scriptedProblems(g *session.Graph, opts Options) []string {
+	marker := opts.Marker
+	if marker == "" {
+		marker = Marker
+	}
 	var problems []string
 	missing := func(what string) { problems = append(problems, "missing from the scripted session: "+what) }
 
@@ -28,7 +32,7 @@ func scriptedProblems(g *session.Graph, opts Options) []string {
 
 	prompt := false
 	for _, input := range g.UserInputs {
-		if input.Origin == session.OriginHuman && input.Kind == session.KindPrompt && strings.Contains(input.Text, Marker) {
+		if input.Origin == session.OriginHuman && input.Kind == session.KindPrompt && strings.Contains(input.Text, marker) {
 			prompt = true
 			if input.TriggeredAt == nil {
 				missing("the prompt's time")
@@ -64,7 +68,7 @@ func scriptedProblems(g *session.Graph, opts Options) []string {
 
 	var shell *session.ToolUse
 	for i, use := range g.ToolUses {
-		if use.Verb == session.VerbExecute && strings.Contains(string(use.Input), Marker) {
+		if use.Verb == session.VerbExecute && strings.Contains(string(use.Input), marker) {
 			shell = &g.ToolUses[i]
 			break
 		}
@@ -85,7 +89,7 @@ func scriptedProblems(g *session.Graph, opts Options) []string {
 	case result.Status == session.StatusError && opts.ToolMayBeRefused:
 	case result.Status == session.StatusError:
 		problems = append(problems, "the scripted session's shell tool call failed")
-	case !strings.Contains(output(result), Marker):
+	case !strings.Contains(output(result), marker):
 		missing("the shell tool call's output")
 	}
 	return problems

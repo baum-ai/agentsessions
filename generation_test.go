@@ -7,6 +7,10 @@ import (
 )
 
 func TestIsGenerationRun(t *testing.T) {
+	const testMarker = "<!-- test:generation-run -->"
+	SetGenerationRunMarkers(testMarker)
+	t.Cleanup(func() { SetGenerationRunMarkers() })
+
 	parent, spawn := "root", "spawn"
 	graph := func(inputs ...session.UserInput) *session.Graph {
 		return &session.Graph{
@@ -18,12 +22,12 @@ func TestIsGenerationRun(t *testing.T) {
 		graph *session.Graph
 		want  bool
 	}{
-		"marked first prompt": {graph(session.UserInput{SessionID: "root", Ordinal: 1, Text: "\n " + GenerationRunMarker + "\nReview the pull request."}), true},
+		"marked first prompt": {graph(session.UserInput{SessionID: "root", Ordinal: 1, Text: "\n " + testMarker + "\nReview the pull request."}), true},
 		"marked after injected context": {graph(
 			session.UserInput{SessionID: "root", Ordinal: 1, Text: "environment context"},
-			session.UserInput{SessionID: "root", Ordinal: 2, Text: GenerationRunMarker + " Review."}), true},
-		"marker only mentioned": {graph(session.UserInput{SessionID: "root", Ordinal: 1, Text: "why does " + GenerationRunMarker + " exist?"}), false},
-		"marker in a subagent":  {graph(session.UserInput{SessionID: "child", Ordinal: 1, Text: GenerationRunMarker}), false},
+			session.UserInput{SessionID: "root", Ordinal: 2, Text: testMarker + " Review."}), true},
+		"marker only mentioned": {graph(session.UserInput{SessionID: "root", Ordinal: 1, Text: "why does " + testMarker + " exist?"}), false},
+		"marker in a subagent":  {graph(session.UserInput{SessionID: "child", Ordinal: 1, Text: testMarker}), false},
 		"ordinary session":      {graph(session.UserInput{SessionID: "root", Ordinal: 1, Text: "add the feature"}), false},
 		"empty graph":           {&session.Graph{}, false},
 		"nil graph":             {nil, false},

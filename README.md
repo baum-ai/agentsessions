@@ -34,7 +34,9 @@ Pure-Go (`CGO_ENABLED=0`) discovery, lossless decoding, normalized session-graph
 ## Configuration Hooks
 
 - **Multi-root discovery:** Callers with custom agent home directories can pass per-call overrides (`Options.ClaudeProjectsDirs`, `Options.CodexSessionsDirs`) or register process-wide providers via `collector.SetClaudeConfigDirsProvider` and `collector.SetCodexHomesProvider`.
-- **Ephemeral run directories:** `collector/model.RegisterAgentRunDirPrefix` adds directory prefixes ignored by repository attribution (defaults to `"baum-agent-run-"`).
+- **Ephemeral run directories:** `collector/model.RegisterAgentRunDirPrefix` adds directory prefixes ignored by repository attribution (none registered by default).
+- **Generation-run markers:** `agentsessions.RegisterGenerationRunMarker` registers prompt prefix markers matched by `IsGenerationRun` (none registered by default).
+- **Prompt lead prefixes:** `prompttext.RegisterLeadPrefix` registers wrapper prefixes stripped by `prompttext.Strip` (none registered by default).
 - **Metrics:** `metrics.SetSink` wires counter and gauge telemetry (no-op by default).
 
 ## Verification

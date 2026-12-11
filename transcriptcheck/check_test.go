@@ -19,20 +19,20 @@ import (
 
 // claudeScripted is a run of Prompt in the shape Claude Code 2.1.332 writes.
 var claudeScripted = []string{
-	`{"type":"user","uuid":"u1","parentUuid":null,"sessionId":"S","timestamp":"2026-11-27T23:01:04.723Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"role":"user","content":"Run the shell command ` + "`echo baum-transcript-check`" + ` once. Then reply with only the word done."},"promptId":"p1"}`,
-	`{"type":"assistant","uuid":"a1","parentUuid":"u1","sessionId":"S","timestamp":"2026-11-27T23:01:05.903Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"id":"msg_1","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"tool_use","id":"toolu_1","name":"Bash","input":{"command":"echo baum-transcript-check"}}],"usage":{"input_tokens":2,"output_tokens":84,"cache_read_input_tokens":12328,"cache_creation_input_tokens":24279},"stop_reason":"tool_use"},"requestId":"req_1"}`,
-	`{"type":"user","uuid":"u2","parentUuid":"a1","sessionId":"S","timestamp":"2026-11-27T23:01:06.039Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"role":"user","content":[{"tool_use_id":"toolu_1","type":"tool_result","content":"baum-transcript-check","is_error":false}]},"toolUseResult":{"stdout":"baum-transcript-check","stderr":"","interrupted":false},"promptId":"p1"}`,
+	`{"type":"user","uuid":"u1","parentUuid":null,"sessionId":"S","timestamp":"2026-11-27T23:01:04.723Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"role":"user","content":"Run the shell command ` + "`echo agentsessions-transcript-check`" + ` once. Then reply with only the word done."},"promptId":"p1"}`,
+	`{"type":"assistant","uuid":"a1","parentUuid":"u1","sessionId":"S","timestamp":"2026-11-27T23:01:05.903Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"id":"msg_1","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"tool_use","id":"toolu_1","name":"Bash","input":{"command":"echo agentsessions-transcript-check"}}],"usage":{"input_tokens":2,"output_tokens":84,"cache_read_input_tokens":12328,"cache_creation_input_tokens":24279},"stop_reason":"tool_use"},"requestId":"req_1"}`,
+	`{"type":"user","uuid":"u2","parentUuid":"a1","sessionId":"S","timestamp":"2026-11-27T23:01:06.039Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"role":"user","content":[{"tool_use_id":"toolu_1","type":"tool_result","content":"agentsessions-transcript-check","is_error":false}]},"toolUseResult":{"stdout":"agentsessions-transcript-check","stderr":"","interrupted":false},"promptId":"p1"}`,
 	`{"type":"assistant","uuid":"a2","parentUuid":"u2","sessionId":"S","timestamp":"2026-11-27T23:01:06.598Z","cwd":"/work","version":"2.1.400","isSidechain":false,"message":{"id":"msg_2","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"text","text":"done"}],"usage":{"input_tokens":2,"output_tokens":3,"cache_read_input_tokens":36607,"cache_creation_input_tokens":121},"stop_reason":"end_turn"},"requestId":"req_2"}`,
 }
 
 // codexScripted is a run of Prompt in the shape a Codex rollout takes.
 var codexScripted = []string{
 	`{"timestamp":"2026-11-27T08:00:00.000Z","type":"session_meta","payload":{"id":"019e9999-1111-7000-8000-aaaabbbbcccc","timestamp":"2026-11-27T08:00:00.000Z","cwd":"/work","originator":"codex_exec","cli_version":"0.180.0","source":"exec","model_provider":"openai"}}`,
-	`{"timestamp":"2026-11-27T08:00:05.000Z","type":"event_msg","payload":{"type":"user_message","message":"Run the shell command ` + "`echo baum-transcript-check`" + ` once. Then reply with only the word done.","kind":null}}`,
+	`{"timestamp":"2026-11-27T08:00:05.000Z","type":"event_msg","payload":{"type":"user_message","message":"Run the shell command ` + "`echo agentsessions-transcript-check`" + ` once. Then reply with only the word done.","kind":null}}`,
 	`{"timestamp":"2026-11-27T08:00:05.100Z","type":"turn_context","payload":{"turn_id":"t1","cwd":"/work","model":"gpt-6-luna","effort":"low","summary":"none"}}`,
 	`{"timestamp":"2026-11-27T08:00:05.200Z","type":"event_msg","payload":{"type":"task_started","turn_id":"t1","model_context_window":258400}}`,
-	`{"timestamp":"2026-11-27T08:00:06.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"echo baum-transcript-check\",\"workdir\":\"/work\"}","call_id":"call_1"}}`,
-	`{"timestamp":"2026-11-27T08:00:06.500Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_1","output":"Chunk ID: aa11\nWall time: 0.0100 seconds\nProcess exited with code 0\nOriginal token count: 5\nOutput:\nbaum-transcript-check\n"}}`,
+	`{"timestamp":"2026-11-27T08:00:06.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"echo agentsessions-transcript-check\",\"workdir\":\"/work\"}","call_id":"call_1"}}`,
+	`{"timestamp":"2026-11-27T08:00:06.500Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_1","output":"Chunk ID: aa11\nWall time: 0.0100 seconds\nProcess exited with code 0\nOriginal token count: 5\nOutput:\nagentsessions-transcript-check\n"}}`,
 	`{"timestamp":"2026-11-27T08:00:07.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":5000,"cached_input_tokens":4000,"output_tokens":50,"reasoning_output_tokens":0,"total_tokens":5050},"last_token_usage":{"input_tokens":5000,"cached_input_tokens":4000,"output_tokens":50,"reasoning_output_tokens":0,"total_tokens":5050},"model_context_window":258400}}}`,
 	`{"timestamp":"2026-11-27T08:00:08.000Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"done"}]}}`,
 	`{"timestamp":"2026-11-27T08:00:08.500Z","type":"event_msg","payload":{"type":"agent_message","message":"done"}}`,
@@ -161,7 +161,7 @@ func TestScriptedSessionMissingAFieldFails(t *testing.T) {
 	}
 
 	noOutput := append([]string{}, claudeScripted...)
-	noOutput[2] = strings.NewReplacer(`"content":"baum-transcript-check"`, `"text":"baum-transcript-check"`,
+	noOutput[2] = strings.NewReplacer(`"content":"agentsessions-transcript-check"`, `"text":"agentsessions-transcript-check"`,
 		`"stdout":`, `"out":`).Replace(noOutput[2])
 	r = check(t, vendors.ClaudeCode, writeClaude(t, noOutput), Options{Scripted: true})
 	if got := problems(r); !strings.Contains(got, "the shell tool call's output") {
@@ -174,7 +174,7 @@ func TestScriptedSessionMissingAFieldFails(t *testing.T) {
 func TestScriptedSessionRefusedToolCall(t *testing.T) {
 	refused := append([]string{}, claudeScripted...)
 	refused[2] = strings.NewReplacer(`"is_error":false`, `"is_error":true`,
-		`"content":"baum-transcript-check"`, `"content":"sandbox refused"`).Replace(refused[2])
+		`"content":"agentsessions-transcript-check"`, `"content":"sandbox refused"`).Replace(refused[2])
 	path := writeClaude(t, refused)
 	if got := problems(check(t, vendors.ClaudeCode, path, Options{Scripted: true})); !strings.Contains(got, "shell tool call failed") {
 		t.Errorf("problems = %q", got)

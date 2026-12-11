@@ -31,14 +31,16 @@ func TestPathWithin(t *testing.T) {
 }
 
 func TestIsAgentRun(t *testing.T) {
+	SetAgentRunDirPrefixes("agent-run-")
+	t.Cleanup(func() { SetAgentRunDirPrefixes() })
 	for path, want := range map[string]bool{
-		"/tmp/baum-agent-run-123":              true,
-		"/tmp/baum-agent-run-123/checkout/sub": true,
-		`C:\Temp\baum-agent-run-9\checkout`:    true,
-		"/repo":                                false,
-		"/tmp/not-baum-agent-run-1":            false,
-		"/repo/pr-review-run-1":                false,
-		"":                                     false,
+		"/tmp/agent-run-123":              true,
+		"/tmp/agent-run-123/checkout/sub": true,
+		`C:\Temp\agent-run-9\checkout`:    true,
+		"/repo":                           false,
+		"/tmp/not-agent-run-1":            false,
+		"/repo/pr-review-run-1":           false,
+		"":                                false,
 	} {
 		if got := IsAgentRun(path); got != want {
 			t.Errorf("IsAgentRun(%q) = %v, want %v", path, got, want)

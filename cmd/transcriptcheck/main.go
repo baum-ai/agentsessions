@@ -1,9 +1,9 @@
-// Command transcriptcheck reads Claude Code, Codex, Cursor and OpenCode sessions with
-// baum's own readers and reports what they could not read: transcripts that
-// do not decode or map, records of unknown types and, with -scripted, fields
-// the scripted session of the agent matrix must have. It prints counts,
-// versions, record types and field names, never transcript content or paths,
-// and exits 1 when it found a problem. See sessions/README.md.
+// Command transcriptcheck reads Claude Code, Codex, Cursor, OpenCode, and
+// Antigravity sessions with agentsessions' readers and reports what they could
+// not read: transcripts that do not decode or map, records of unknown types
+// and, with -scripted, fields a scripted smoke session must have. It prints
+// counts, versions, record types and field names, never transcript content or
+// paths, and exits 1 when it found a problem.
 //
 //	go run ./cmd/transcriptcheck -claude ~/.claude -codex ~/.codex -since 336h
 package main

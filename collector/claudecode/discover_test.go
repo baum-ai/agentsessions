@@ -166,13 +166,16 @@ func TestEncodeProjectDir(t *testing.T) {
 }
 
 func TestFindSessionsSkipsBaumAgentRuns(t *testing.T) {
+	const runPrefix = "agent-run-"
+	model.SetAgentRunDirPrefixes(runPrefix)
+	t.Cleanup(func() { model.SetAgentRunDirPrefixes() })
 	base := t.TempDir()
 	repo := filepath.Join(base, "repo")
 	projects := filepath.Join(base, "claude", "projects")
 	for id, launchDir := range map[string]string{
 		"aaaaaaaa-0000-4000-8000-000000000001": repo,
-		"bbbbbbbb-0000-4000-8000-000000000002": filepath.Join(repo, model.DefaultAgentRunDirPrefix+"123"),
-		"cccccccc-0000-4000-8000-000000000003": filepath.Join(repo, model.DefaultAgentRunDirPrefix+"123", "checkout"),
+		"bbbbbbbb-0000-4000-8000-000000000002": filepath.Join(repo, runPrefix+"123"),
+		"cccccccc-0000-4000-8000-000000000003": filepath.Join(repo, runPrefix+"123", "checkout"),
 	} {
 		writeFile(t, filepath.Join(projects, EncodeProjectDir(launchDir), id+".jsonl"), transcript(id, launchDir))
 	}
@@ -189,9 +192,12 @@ func TestFindSessionsSkipsBaumAgentRuns(t *testing.T) {
 // transcript is under a project directory named after that path, whose
 // elements do not start with the prefix: the recorded cwd decides.
 func TestFindSessionsSkipsKeptReviewRuns(t *testing.T) {
+	const runPrefix = "agent-run-"
+	model.SetAgentRunDirPrefixes(runPrefix)
+	t.Cleanup(func() { model.SetAgentRunDirPrefixes() })
 	home := t.TempDir()
 	repo := filepath.Join(home, "work", "repo")
-	kept := filepath.Join(home, ".cache", "baum", "review-runs", model.DefaultAgentRunDirPrefix+"4821")
+	kept := filepath.Join(home, ".cache", "baum", "review-runs", runPrefix+"4821")
 	projects := filepath.Join(home, ".claude", "projects")
 	const keptID, repoID = "dddddddd-0000-4000-8000-000000000004", "eeeeeeee-0000-4000-8000-000000000005"
 	writeFile(t, filepath.Join(projects, EncodeProjectDir(kept), keptID+".jsonl"), transcript(keptID, kept))

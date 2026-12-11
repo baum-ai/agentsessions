@@ -155,13 +155,16 @@ func TestFindSessionsFallsBackToTheRootRollout(t *testing.T) {
 }
 
 func TestFindSessionsSkipsBaumAgentRuns(t *testing.T) {
+	const runPrefix = "agent-run-"
+	model.SetAgentRunDirPrefixes(runPrefix)
+	t.Cleanup(func() { model.SetAgentRunDirPrefixes() })
 	base := t.TempDir()
 	repo := filepath.Join(base, "repo")
 	sessionsDir := filepath.Join(base, "codex", "sessions")
 	writeFile(t, filepath.Join(sessionsDir, "2026", "07", "01", "rollout-in-repo.jsonl"), rollout("in-repo", repo))
-	writeFile(t, filepath.Join(sessionsDir, "2026", "07", "02", "rollout-run.jsonl"), rollout("run", filepath.Join(repo, model.DefaultAgentRunDirPrefix+"123")))
+	writeFile(t, filepath.Join(sessionsDir, "2026", "07", "02", "rollout-run.jsonl"), rollout("run", filepath.Join(repo, runPrefix+"123")))
 	writeFile(t, filepath.Join(sessionsDir, "2026", "07", "03", "rollout-run-checkout.jsonl"),
-		rollout("run-checkout", filepath.Join(repo, model.DefaultAgentRunDirPrefix+"123", "checkout")))
+		rollout("run-checkout", filepath.Join(repo, runPrefix+"123", "checkout")))
 	sessions, _, err := FindSessions(sessionsDir, []string{repo})
 	if err != nil {
 		t.Fatal(err)
@@ -174,9 +177,12 @@ func TestFindSessionsSkipsBaumAgentRuns(t *testing.T) {
 // A kept review run lives in baum's cache directory; its rollout records that
 // directory as the cwd, which is skipped even under a root that contains it.
 func TestFindSessionsSkipsKeptReviewRuns(t *testing.T) {
+	const runPrefix = "agent-run-"
+	model.SetAgentRunDirPrefixes(runPrefix)
+	t.Cleanup(func() { model.SetAgentRunDirPrefixes() })
 	home := t.TempDir()
 	repo := filepath.Join(home, "work", "repo")
-	kept := filepath.Join(home, ".cache", "baum", "review-runs", model.DefaultAgentRunDirPrefix+"4821")
+	kept := filepath.Join(home, ".cache", "baum", "review-runs", runPrefix+"4821")
 	sessionsDir := filepath.Join(home, ".codex", "sessions")
 	writeFile(t, filepath.Join(sessionsDir, "2026", "07", "01", "rollout-in-repo.jsonl"), rollout("in-repo", repo))
 	writeFile(t, filepath.Join(sessionsDir, "2026", "07", "02", "rollout-kept.jsonl"), rollout("kept", kept))

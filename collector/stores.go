@@ -34,17 +34,18 @@ type Store struct {
 // StoreOptions configures FindStores.
 type StoreOptions struct {
 	// ClaudeProjectsDir overrides the Claude Code session stores with one
-	// directory. The default is the projects folder of every Claude Code
-	// configuration directory baum knows (agentdirs.Claude): ~/.claude,
-	// CLAUDE_CONFIG_DIR and the recorded ones.
+	// directory. The default is the projects folder of every known Claude Code
+	// configuration directory (~/.claude, CLAUDE_CONFIG_DIR, and any provider
+	// registered with SetClaudeConfigDirsProvider).
 	ClaudeProjectsDir string
 	// ClaudeProjectsDirs overrides them with several, when ClaudeProjectsDir
 	// is empty.
 	ClaudeProjectsDirs []string
 	// CodexSessionsDir overrides the Codex session stores with one
-	// directory. The default is the sessions folder of every Codex home baum
-	// knows (agentdirs.Codex): ~/.codex, CODEX_HOME and the recorded ones.
-	// The archived_sessions folder beside each is listed too.
+	// directory. The default is the sessions folder of every known Codex home
+	// (~/.codex, CODEX_HOME, and any provider registered with
+	// SetCodexHomesProvider). The archived_sessions folder beside each is
+	// listed too.
 	CodexSessionsDir string
 	// CodexSessionsDirs overrides them with several, when CodexSessionsDir
 	// is empty.

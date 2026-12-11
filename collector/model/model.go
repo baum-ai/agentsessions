@@ -135,18 +135,13 @@ func PathWithinAny(roots []string, path string) bool {
 	return false
 }
 
-// DefaultAgentRunDirPrefix is the default temporary directory prefix used by
-// ephemeral headless agent runs (such as baum review/fix runs) that should not
-// be attributed to an enclosing repository unless explicitly requested.
-const DefaultAgentRunDirPrefix = "baum-agent-run-"
-
 var (
 	agentRunPrefixesMu sync.RWMutex
-	agentRunPrefixes   = []string{DefaultAgentRunDirPrefix}
+	agentRunPrefixes   []string
 )
 
 // RegisterAgentRunDirPrefix adds a directory-name prefix treated as an
-// ephemeral agent run directory by IsAgentRun.
+// ephemeral headless agent-run directory by IsAgentRun.
 func RegisterAgentRunDirPrefix(prefix string) {
 	if prefix == "" {
 		return
@@ -158,14 +153,26 @@ func RegisterAgentRunDirPrefix(prefix string) {
 	}
 }
 
+// SetAgentRunDirPrefixes replaces the registered ephemeral agent-run directory
+// prefixes (empty disables filtering).
+func SetAgentRunDirPrefixes(prefixes ...string) {
+	agentRunPrefixesMu.Lock()
+	defer agentRunPrefixesMu.Unlock()
+	agentRunPrefixes = agentRunPrefixes[:0]
+	for _, p := range prefixes {
+		if p != "" && !slices.Contains(agentRunPrefixes, p) {
+			agentRunPrefixes = append(agentRunPrefixes, p)
+		}
+	}
+}
+
 // IsAgentRun reports whether a recorded working directory is, or lies inside,
 // a registered ephemeral agent-run directory: one of its path elements starts
-// with a registered prefix (by default DefaultAgentRunDirPrefix). Either
-// separator splits the path, since a session may have been recorded on another
-// platform.
+// with a prefix registered via RegisterAgentRunDirPrefix. Either separator
+// splits the path, since a session may have been recorded on another platform.
 func IsAgentRun(path string) bool {
 	agentRunPrefixesMu.RLock()
-	prefixes := agentRunPrefixes
+	prefixes := slices.Clone(agentRunPrefixes)
 	agentRunPrefixesMu.RUnlock()
 	for _, element := range strings.FieldsFunc(path, func(r rune) bool { return r == '/' || r == '\\' }) {
 		for _, prefix := range prefixes {

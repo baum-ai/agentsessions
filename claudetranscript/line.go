@@ -55,9 +55,9 @@ var controlTypes = map[string]bool{
 	"worktree-state":        true,
 	"relocated":             true,
 	"pr-link":               true,
-	// Bookkeeping Claude Code 2.1.309 to 2.1.332 write that baum has no use
-	// for. They are named here so the transcript schema check
-	// (sessions/transcriptcheck) reports only types nobody has looked at.
+	// Bookkeeping Claude Code 2.1.309 to 2.1.332 write that the mapper has no
+	// use for. They are named here so transcriptcheck reports only types nobody
+	// has looked at.
 	"session-owner":             true,
 	"atis-latch":                true,
 	"isolation-latch":           true,

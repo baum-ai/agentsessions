@@ -125,3 +125,15 @@ func TestStripWritesAnswersToAgentQuestionsAsReplies(t *testing.T) {
 		t.Errorf("Strip(%q) = %q, want it unchanged", odd, got)
 	}
 }
+
+func TestStripRemovesRegisteredLeadPrefixes(t *testing.T) {
+	const lead = "Your user sent this from an external UI:"
+	if got := Strip(lead + "\n\nFix the parser"); got != lead+"\n\nFix the parser" {
+		t.Fatalf("without registration Strip() = %q", got)
+	}
+	RegisterLeadPrefix(lead)
+	t.Cleanup(func() { SetLeadPrefixes() })
+	if got := Strip(lead + "\n\nFix the parser"); got != "Fix the parser" {
+		t.Fatalf("with registration Strip() = %q, want %q", got, "Fix the parser")
+	}
+}

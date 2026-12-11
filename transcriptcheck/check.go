@@ -1,10 +1,9 @@
-// Package transcriptcheck reads agent transcripts with baum's own readers and
-// mappers, as the desktop app reads them, and reports what they could not
-// read: a transcript that fails to decode or map, a record of a type the
-// reader does not know, and, for the scripted session the agent matrix runs,
-// a field baum depends on that came out empty. It is how a change to the
-// transcript format of Claude Code, Codex, Cursor or OpenCode is noticed before people
-// run into it. See the sessions README.
+// Package transcriptcheck reads agent transcripts with agentsessions' readers
+// and mappers and reports what they could not read: a transcript that fails to
+// decode or map, a record of a type the reader does not know, and, for a
+// scripted smoke session, any expected field that came out empty. It is how a
+// change to the transcript format of Claude Code, Codex, Cursor, OpenCode, or
+// Antigravity is noticed before users run into it.
 package transcriptcheck
 
 import (
@@ -22,24 +21,36 @@ import (
 	"github.com/baum-ai/agentsessions/vendors"
 )
 
-// Marker is what the scripted session's shell command prints, and Prompt the
-// scripted session's only prompt: one tool call and a one-word reply, so a
-// run costs a few thousand tokens of the cheapest model.
+// Marker is the default token the scripted session's shell command prints, and
+// Prompt the scripted session's only prompt: one tool call and a one-word
+// reply, so a run costs a few thousand tokens of the cheapest model.
 const (
-	Marker = "baum-transcript-check"
+	Marker = "agentsessions-transcript-check"
 	Prompt = "Run the shell command `echo " + Marker + "` once. Then reply with only the word done."
 )
 
+// PromptFor returns the scripted check prompt using a custom marker token
+// (or Marker when empty).
+func PromptFor(marker string) string {
+	if marker == "" {
+		marker = Marker
+	}
+	return "Run the shell command `echo " + marker + "` once. Then reply with only the word done."
+}
+
 // Options selects what is checked beyond the reading itself.
 type Options struct {
-	// Scripted checks every session as a run of Prompt, whose graph must have
-	// each row and field the desktop app shows. Without it only reading is
-	// checked, since an ordinary session may lack any of them.
+	// Scripted checks every session as a run of Prompt (or PromptFor(Marker)),
+	// whose graph must have each expected row and field. Without it only
+	// reading is checked, since an ordinary session may lack any of them.
 	Scripted bool
+
+	// Marker overrides the default scripted marker token (Marker) when non-empty.
+	Marker string
 
 	// ToolMayBeRefused accepts a shell tool call whose result is an error, as
 	// the call a sandbox that cannot start refuses: the transcript still
-	// records the call and its result. Any other result must print Marker.
+	// records the call and its result. Any other result must print the marker.
 	ToolMayBeRefused bool
 }
 
@@ -53,8 +64,8 @@ type Result struct {
 	Problems []Problem `json:"problems,omitempty"`
 	// UnreadFields are the top-level fields of transcript records the reader
 	// does not decode, with the number of records carrying each. A new one
-	// is worth a look but is not a failure: most are fields baum has no use
-	// for.
+	// is worth a look but is not a failure: most are fields the mapper has no
+	// use for.
 	UnreadFields map[string]int `json:"unread_fields,omitempty"`
 }
 
@@ -82,7 +93,7 @@ var unknownPrefixes = map[vendors.Slug]string{
 // call and that the mapper leaves out on purpose (opencodesession names them:
 // notices, idle markers, compaction summaries, shell commands the person ran,
 // agent and model switches). Any other type it discards as context/<type> is
-// new to baum.
+// new to the reader.
 var knownOpenCodeContext = map[string]bool{
 	"system": true, "idle": true, "compaction": true, "shell": true,
 	"agent": true, "model": true, "fork_notice": true,

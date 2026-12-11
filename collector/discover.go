@@ -59,11 +59,11 @@ type FindOptions struct {
 	AntigravityStorePaths []string
 	// PreviousPaths are directories the repository previously lived at.
 	PreviousPaths []string
-	// CheckoutParents are directories holding checkouts of the repository,
-	// each in a directory of its own and each gone once its work ended, whose
-	// sessions started at the top of their checkout: baum's fixes
-	// (fixdir.ForClone). A session recorded in one belongs to the repository,
-	// in the checkout its working directory names.
+	// CheckoutParents are directories holding ephemeral checkouts of the
+	// repository, each in a directory of its own and each gone once its work
+	// ended, whose sessions started at the top of their checkout. A session
+	// recorded in one belongs to the repository, in the checkout its working
+	// directory names.
 	CheckoutParents []string
 	// Worktrees are the clone's working trees, the main one first, as
 	// gitlocal.Worktrees lists them. A session recorded in any of them belongs

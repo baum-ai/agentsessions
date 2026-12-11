@@ -44,9 +44,9 @@ type Options struct {
 	// PreviousPaths are directories the repository used to live at, so
 	// sessions recorded there still count.
 	PreviousPaths []string
-	// CheckoutParents hold checkouts of the repository that are gone, each
-	// in a directory of its own, whose sessions started at the top of their
-	// checkout (collector.FindOptions.CheckoutParents): baum's fixes.
+	// CheckoutParents hold ephemeral checkouts of the repository that are gone,
+	// each in a directory of its own, whose sessions started at the top of
+	// their checkout (collector.FindOptions.CheckoutParents).
 	CheckoutParents []string
 	// Sources restricts the stores read; empty means Sources.
 	Sources []vendors.Slug

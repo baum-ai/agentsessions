@@ -98,6 +98,9 @@ func TestFindSessionsDoesNotReportBrokenOtherRepository(t *testing.T) {
 }
 
 func TestFindSessionsSkipsBaumAgentRuns(t *testing.T) {
+	const runPrefix = "agent-run-"
+	model.SetAgentRunDirPrefixes(runPrefix)
+	t.Cleanup(func() { model.SetAgentRunDirPrefixes() })
 	source := filepath.Join("..", "..", "cursortranscript", "testdata", "store.vscdb")
 	body, err := os.ReadFile(source)
 	if err != nil {
@@ -114,7 +117,7 @@ func TestFindSessionsSkipsBaumAgentRuns(t *testing.T) {
 	// Both composers lack the bubble they list, so collecting either is a
 	// reported failure: the first proves the rows are read, the second that
 	// the run directory is skipped before that.
-	for id, workspace := range map[string]string{"normal": "/repo/work", "self-run": "/repo/" + model.DefaultAgentRunDirPrefix + "123"} {
+	for id, workspace := range map[string]string{"normal": "/repo/work", "self-run": "/repo/" + runPrefix + "123"} {
 		identifier := `{"workspaceIdentifier":{"uri":{"scheme":"file","fsPath":"` + workspace + `"}}}`
 		if _, err := db.Exec(`INSERT INTO composerHeaders VALUES (?, '', 0, 0, 0, 0, 0, 0, ?)`, id, identifier); err != nil {
 			t.Fatal(err)
