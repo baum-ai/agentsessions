@@ -1,0 +1,5 @@
+# Build artifacts
+*.test
+/dist/
+/bin/
+/coverage.out
