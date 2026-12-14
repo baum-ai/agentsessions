@@ -6,6 +6,7 @@ package cursortranscript
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -72,10 +73,14 @@ func (s *Store) rawComposer(composerID string) ([]byte, error) {
 		return nil, err
 	}
 	if raw == nil {
-		return nil, fmt.Errorf("composer %s has no readable composerData record", composerID)
+		return nil, fmt.Errorf("composer %s: %w", composerID, ErrNoComposer)
 	}
 	return raw, nil
 }
+
+// ErrNoComposer is a conversation the database holds no readable record
+// of.
+var ErrNoComposer = errors.New("no readable composerData record")
 
 // Name is the conversation name stored in the composer's own record, read
 // without building its tree. It is what Tree(composerID).Composer.Data.Name

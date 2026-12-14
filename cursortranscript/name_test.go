@@ -1,6 +1,9 @@
 package cursortranscript
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestNameAndRevisionReadOnlyTheComposerRecord(t *testing.T) {
 	store := fixtureStore(t)
@@ -28,11 +31,14 @@ func TestNameAndRevisionReadOnlyTheComposerRecord(t *testing.T) {
 		t.Fatalf("record revision %q, %v", ra, err)
 	}
 	for _, id := range []string{"data-less", "nope"} {
-		if _, err := store.Name(id); err == nil {
-			t.Fatalf("Name(%s) found a record", id)
+		if _, err := store.Name(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("Name(%s) = %v, want ErrNoComposer", id, err)
 		}
-		if _, err := store.Revision(id); err == nil {
-			t.Fatalf("Revision(%s) found a record", id)
+		if _, err := store.Revision(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("Revision(%s) = %v, want ErrNoComposer", id, err)
+		}
+		if _, err := store.Tree(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("Tree(%s) = %v, want ErrNoComposer", id, err)
 		}
 	}
 }
