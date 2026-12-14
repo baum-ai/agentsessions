@@ -1,6 +1,14 @@
 package cursortranscript
 
-import "testing"
+import (
+	"database/sql"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	_ "modernc.org/sqlite"
+)
 
 func TestNameAndRevisionReadOnlyTheComposerRecord(t *testing.T) {
 	store := fixtureStore(t)
@@ -27,12 +35,48 @@ func TestNameAndRevisionReadOnlyTheComposerRecord(t *testing.T) {
 	if err != nil || ra == "" || ra == a {
 		t.Fatalf("record revision %q, %v", ra, err)
 	}
-	for _, id := range []string{"data-less", "nope"} {
-		if _, err := store.Name(id); err == nil {
-			t.Fatalf("Name(%s) found a record", id)
+	// "null" holds a composerData row whose value is NULL.
+	for _, id := range []string{"data-less", "nope", "null"} {
+		if _, err := store.Name(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("Name(%s) = %v, want ErrNoComposer", id, err)
 		}
-		if _, err := store.Revision(id); err == nil {
-			t.Fatalf("Revision(%s) found a record", id)
+		if _, err := store.RecordRevision(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("RecordRevision(%s) = %v, want ErrNoComposer", id, err)
 		}
+		if _, err := store.Revision(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("Revision(%s) = %v, want ErrNoComposer", id, err)
+		}
+		if _, err := store.Tree(id); !errors.Is(err, ErrNoComposer) {
+			t.Fatalf("Tree(%s) = %v, want ErrNoComposer", id, err)
+		}
+	}
+}
+
+func TestUndecodableComposerIsNotErrNoComposer(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join("testdata", "store.vscdb"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "state.vscdb")
+	if err := os.WriteFile(path, body, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO cursorDiskKV VALUES (?, ?)`, "composerData:garbled", "{not json"); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	if _, err := store.Name("garbled"); err == nil || errors.Is(err, ErrNoComposer) {
+		t.Fatalf("Name(garbled) = %v, want a decode error that is not ErrNoComposer", err)
 	}
 }
