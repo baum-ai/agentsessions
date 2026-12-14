@@ -22,6 +22,10 @@ const (
 	diffKeyPrefix     = "codeBlockDiff:"
 )
 
+// ErrNoComposer reports a composer the database holds no readable
+// composerData record for. A missing database or table is a different error.
+var ErrNoComposer = errors.New("no readable composerData record")
+
 // Store is an open, read-only Cursor global store.
 type Store struct {
 	db                   *sqliteread.DB
@@ -78,13 +82,10 @@ func (s *Store) rawComposer(composerID string) ([]byte, error) {
 	return raw, nil
 }
 
-// ErrNoComposer is a conversation the database holds no readable record
-// of.
-var ErrNoComposer = errors.New("no readable composerData record")
-
 // Name is the conversation name stored in the composer's own record, read
 // without building its tree. It is what Tree(composerID).Composer.Data.Name
-// holds.
+// holds. It returns an error wrapping ErrNoComposer when the composer has no
+// readable record.
 func (s *Store) Name(composerID string) (string, error) {
 	raw, err := s.rawComposer(composerID)
 	if err != nil {
@@ -98,7 +99,8 @@ func (s *Store) Name(composerID string) (string, error) {
 }
 
 // RecordRevision fingerprints the composer's own record: its update time,
-// status, name and the list of bubbles it holds.
+// status, name and the list of bubbles it holds. It returns an error wrapping
+// ErrNoComposer when the composer has no readable record.
 func (s *Store) RecordRevision(composerID string) (string, error) {
 	raw, err := s.rawComposer(composerID)
 	if err != nil {
@@ -112,7 +114,9 @@ func (s *Store) RecordRevision(composerID string) (string, error) {
 // composer and of every composer listed beneath it, and each of their bubble
 // and code block diff rows. It changes when the conversation does, however
 // Cursor edits it, and not when Cursor writes some other conversation to the
-// same database file. Unlike Tree it decodes nothing and indexes nothing.
+// same database file. Unlike Tree it decodes nothing and indexes nothing. It
+// returns an error wrapping ErrNoComposer when the composer has no readable
+// record.
 func (s *Store) Revision(composerID string) (string, error) {
 	hash := sha256.New()
 	seen := map[string]bool{}

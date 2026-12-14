@@ -203,7 +203,8 @@ func (t *Tree) Composers() []*Composer {
 	return out
 }
 
-// Tree reads one composer tree in authoritative header order.
+// Tree reads one composer tree in authoritative header order. It returns an
+// error wrapping ErrNoComposer when the composer has no readable record.
 func (s *Store) Tree(composerID string) (*Tree, error) {
 	discovery, err := s.Discover()
 	if err != nil {
