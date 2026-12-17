@@ -56,6 +56,29 @@ func TestStripLeavesOnlyTheProse(t *testing.T) {
 	}
 }
 
+func TestStripRemovesLeadingSystemReminders(t *testing.T) {
+	// The shape Claude Code desktop records for a scheduled task in a worktree.
+	worktree := "<system-reminder>\nYou are operating in a git worktree.\nWorktree path: /repo/.claude/worktrees/a\nWorktree name: a\n</system-reminder>"
+	task := "<scheduled-task name=\"sweep\" file=\"/tasks/sweep/SKILL.md\">\nRemove dead code.\n</scheduled-task>"
+	quoted := "I see this:\n" + worktree + "\nplease fix it"
+
+	for _, test := range []struct{ name, text, want string }{
+		{"before a scheduled task", worktree + "\n\n" + task, task},
+		{"several in a row", worktree + "\n" + worktree + "\nfix the parser", "fix the parser"},
+		{"after another wrapper", "<ide_opened_file>/a.go</ide_opened_file>\n" + worktree + "\nfix it", "fix it"},
+		{"quoted inside a prompt", quoted, quoted},
+		{"leading and quoted", worktree + "\n" + quoted, quoted},
+		{"nothing else in the turn", worktree, worktree},
+		{"never closed", "<system-reminder> is shown to me", "<system-reminder> is shown to me"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := Strip(test.text); got != test.want {
+				t.Errorf("Strip() = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestPreviewCutsCharactersNotBytes(t *testing.T) {
 	// Ten runes, twenty bytes. A byte-wise cut at 10 would split a rune and
 	// emit U+FFFD; the preview must be readable text either way.
