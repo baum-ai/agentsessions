@@ -37,6 +37,11 @@ var boilerplate = []*regexp.Regexp{
 	regexp.MustCompile(`\[Request interrupted by user[^\]]*\]`),
 }
 
+// leadReminders are the context blocks Claude Code puts before a prompt, such
+// as the worktree note on a desktop scheduled task. Only leading blocks match:
+// one further in may be text the person quoted.
+var leadReminders = regexp.MustCompile(`(?s)^(?:\s*<system-reminder>.*?</system-reminder>)+`)
+
 var (
 	leadPrefixesMu sync.RWMutex
 	leadPrefixes   []string
@@ -73,14 +78,20 @@ func SetLeadPrefixes(prefixes ...string) {
 // a JSON list of the questions and the answers typed to them.
 var questionReply = regexp.MustCompile(`(?s)<send_user_message_question_reply>(.*?)</send_user_message_question_reply>`)
 
-// Strip removes harness wrapper constructs, any lead prefixes registered via
-// RegisterLeadPrefix, and formats Codex question-reply blocks as quoted
-// questions followed by answers.
+// Strip removes harness wrapper constructs, leading system reminders, any lead
+// prefixes registered via RegisterLeadPrefix, and formats Codex question-reply
+// blocks as quoted questions followed by answers.
+//
+// A turn that is only system reminders keeps them: readers skip turns that
+// strip to nothing, and the agent's replies to such a turn would go with it.
 func Strip(text string) string {
 	for _, pattern := range boilerplate {
 		text = pattern.ReplaceAllString(text, "")
 	}
 	trimmed := strings.TrimSpace(text)
+	if rest := strings.TrimSpace(leadReminders.ReplaceAllString(trimmed, "")); rest != "" {
+		trimmed = rest
+	}
 	leadPrefixesMu.RLock()
 	leads := slices.Clone(leadPrefixes)
 	leadPrefixesMu.RUnlock()
