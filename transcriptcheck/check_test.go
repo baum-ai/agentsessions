@@ -129,6 +129,23 @@ func TestScriptedSessionsPass(t *testing.T) {
 	}
 }
 
+func TestClaudeAPIRequestRoute(t *testing.T) {
+	const route = `{"type":"api-request-route","provider":"anthropic","credential":"login","sessionId":"S"}`
+	lines := []string{claudeScripted[0], route}
+	lines = append(lines, claudeScripted[1:]...)
+	opts := Options{Scripted: true}
+	r := check(t, vendors.ClaudeCode, writeClaude(t, lines), opts)
+	if r.Failed() {
+		t.Fatalf("unexpected problems: %s", problems(r))
+	}
+
+	lines = append(lines, `{"type":"api-request-route-v2","sessionId":"S"}`)
+	r = check(t, vendors.ClaudeCode, writeClaude(t, lines), opts)
+	if len(r.Problems) != 1 || !strings.HasSuffix(problems(r), "unrecognised type/api-request-route-v2") {
+		t.Errorf("expected only the unknown route type, got %q", problems(r))
+	}
+}
+
 // A record of a type the reader does not know is left out of the session
 // without failing it, so the check is what reports it.
 func TestUnknownRecordTypesAreProblems(t *testing.T) {

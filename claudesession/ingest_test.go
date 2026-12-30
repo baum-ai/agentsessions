@@ -98,6 +98,19 @@ func TestReportAccountsForEveryLine(t *testing.T) {
 	}
 }
 
+func TestAPIRequestRouteIsBookkeeping(t *testing.T) {
+	const user = `{"type":"user","uuid":"u1","sessionId":"11111111-2222-4333-8444-555555555555","timestamp":"2026-12-28T14:51:00Z","promptId":"p1","message":{"role":"user","content":"Start"}}`
+	const route = `{"type":"api-request-route","provider":"anthropic","credential":"login","sessionId":"11111111-2222-4333-8444-555555555555"}`
+	want, _ := buildClaudeLines(t, user)
+	got, report := buildClaudeLines(t, user, route)
+	if !reflect.DeepEqual(got, want) {
+		t.Error("API request route changed the session graph")
+	}
+	if report.Lines.Discarded["control/api-request-route"] != 1 || !report.Lines.Balanced() {
+		t.Errorf("unexpected line accounting: %+v", report.Lines)
+	}
+}
+
 func findInput(t *testing.T, graph *session.Graph, text string) session.UserInput {
 	t.Helper()
 	for _, input := range graph.UserInputs {

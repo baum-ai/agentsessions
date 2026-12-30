@@ -55,9 +55,8 @@ var controlTypes = map[string]bool{
 	"worktree-state":        true,
 	"relocated":             true,
 	"pr-link":               true,
-	// Bookkeeping Claude Code 2.1.309 to 2.1.332 write that the mapper has no
-	// use for. They are named here so transcriptcheck reports only types nobody
-	// has looked at.
+	// Name each bookkeeping type the mapper deliberately ignores so
+	// transcriptcheck still reports new types.
 	"session-owner":             true,
 	"atis-latch":                true,
 	"isolation-latch":           true,
@@ -65,6 +64,7 @@ var controlTypes = map[string]bool{
 	"tools-used":                true,
 	"api-request":               true,
 	"api-request-blob":          true,
+	"api-request-route":         true,
 	"api-request-shape":         true,
 	"artifact-autoreact-ledger": true,
 	"artifact-comment-monitor":  true,
