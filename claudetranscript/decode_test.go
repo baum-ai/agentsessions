@@ -211,7 +211,7 @@ func TestResultTextReadsBothShapes(t *testing.T) {
 // Record types Claude Code writes that baum knowingly ignores are control
 // records, so the transcript schema check does not report them as unknown.
 func TestDecodeKnowsIgnoredBookkeepingTypes(t *testing.T) {
-	for _, kind := range []string{"session-owner", "cost-state", "tools-used", "api-request", "frame-link"} {
+	for _, kind := range []string{"session-owner", "cost-state", "tools-used", "api-request", "api-request-route", "frame-link"} {
 		lines, _, err := Decode(strings.NewReader(`{"type":"` + kind + `","sessionId":"S"}` + "\n"))
 		if err != nil {
 			t.Fatalf("%s: decode: %v", kind, err)
